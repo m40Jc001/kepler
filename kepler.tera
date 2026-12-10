@@ -1,0 +1,228 @@
+---
+whiskers:
+  version: "^2.5.1"
+  filename: "themes/catppuccin.json"
+
+version: "0.1.0"
+
+lanes: [blue, mauve, pink, red, peach, yellow, green, teal]
+
+groups:
+  grey: overlay2
+  blue: blue
+  pink: pink
+  yellow: yellow
+  green: green
+  purple: mauve
+  cyan: sky
+  orange: peach
+  teal: teal
+  indigo: lavender
+  brown: flamingo
+  red: red
+
+syntax:
+  keyword: mauve
+  string: green
+  string.escape: pink
+  string.regex: pink
+  string.special: pink
+  string.special.symbol: flamingo
+  text.literal: green
+  number: peach
+  boolean: peach
+  constant: peach
+  constant.builtin: peach
+  function: blue
+  type: yellow
+  type.builtin: mauve
+  type.class: yellow
+  constructor: sapphire
+  enum: teal
+  variant: teal
+  variable.parameter: maroon
+  variable.special: red
+  property: lavender
+  tag: blue
+  tag.doctype: mauve
+  attribute: yellow
+  selector: blue
+  selector.class: yellow
+  selector.id: peach
+  selector.pseudo: teal
+  punctuation: overlay2
+  punctuation.special: sky
+  punctuation.list_marker: teal
+  punctuation.markup: teal
+  operator: sky
+  label: sapphire
+  preproc: pink
+  namespace: yellow
+  title: red
+  link_text: blue
+  link_uri: rosewater
+  diff.plus: green
+  diff.minus: red
+  keyword.jsdoc: mauve
+  type.jsdoc: yellow
+  variable.jsdoc: maroon
+
+# HSL lightness (0-100) each listed color is set to.
+# text: as text on every surface; status: also on its own 15% tint; mark: 3:1 indicators.
+adjust:
+  latte:
+    text: { rosewater: 40, flamingo: 44, pink: 40, mauve: 54, red: 40, maroon: 42, peach: 33, yellow: 30, green: 28, teal: 25, sky: 29, sapphire: 28, blue: 47, lavender: 57, overlay2: 41, surface2: 40 }
+    status: { green: 24, blue: 40, yellow: 26, peach: 28, red: 34, mauve: 46 }
+    mark: { pink: 52, peach: 42, yellow: 38, green: 35, teal: 32, sky: 37, lavender: 66, flamingo: 57, overlay2: 52, overlay0: 51, overlay1: 52, rosewater: 52 }
+    role: { brand: 43, ai: 30, muted: 38, subtle: 39, content: 34 }
+  frappe:
+    text: { red: 74, overlay2: 70, surface2: 69 }
+    status: { blue: 83, peach: 78, red: 83, mauve: 83 }
+    mark: { overlay0: 57 }
+    role: { brand: 85, ai: 85, subtle: 73, selection: 62, overlay: 0.4 }
+  macchiato:
+    text: { red: 74, overlay2: 69, surface2: 69 }
+    status: { blue: 82, peach: 77, red: 83, mauve: 85 }
+    mark: { overlay0: 56 }
+    role: { brand: 87 }
+  mocha:
+    text: { overlay2: 65, surface2: 65 }
+    status: { blue: 78, red: 79 }
+    mark: { overlay0: 53 }
+    role: {}
+---
+{%- macro c(f, adj, n) -%}
+{%- if adj[n] is defined -%}#{{ f.colors[n] | mod(lightness=adj[n]) | hex }}{%- else -%}#{{ f.colors[n].hex }}{%- endif -%}
+{%- endmacro c -%}
+{%- macro r(f, role, key, n) -%}
+{%- if role[key] is defined -%}#{{ f.colors[n] | mod(lightness=role[key]) | hex }}{%- else -%}#{{ f.colors[n].hex }}{%- endif -%}
+{%- endmacro r -%}
+{
+  "$schema": "https://kepler.gitkraken.com/schemas/theme-family.json",
+  "schemaVersion": 2,
+  "name": "Catppuccin",
+  "version": "{{ version }}",
+  "author": "Catppuccin",
+  "description": "Soothing pastel theme for Kepler, in Latte, Frappé, Macchiato and Mocha.",
+  "license": "MIT",
+  "homepage": "https://github.com/m40Jc001/kepler",
+  "themes": [
+{%- for id, flavor in flavors %}
+{%- set p = flavor.colors -%}
+{%- set a = adjust[id] -%}
+{%- set on_accent = if(cond=flavor.light, t=p.base, f=p.crust) -%}
+{%- if flavor.light -%}
+  {%- set overlay = "#" ~ p.base.hex -%}
+  {%- set field = "#" ~ p.crust.hex -%}
+{%- elif a.role.overlay is defined -%}
+  {%- set overlay_hex = p.surface0 | mix(color=p.base, amount=a.role.overlay) | hex -%}
+  {%- set overlay = "#" ~ overlay_hex -%}
+  {%- set field = "#" ~ p.mantle.hex -%}
+{%- else -%}
+  {%- set overlay = "#" ~ p.surface0.hex -%}
+  {%- set field = "#" ~ p.mantle.hex -%}
+{%- endif -%}
+{%- set brand = self::r(f=flavor, role=a.role, key="brand", n="mauve") %}
+    {
+      "id": "catppuccin-{{ id }}",
+      "name": "Catppuccin {{ flavor.name }}",
+      "extends": "{{ if(cond=flavor.light, t="light", f="dark") }}",
+      "colors": {
+        "surface-sunken": "#{{ p.crust.hex }}",
+        "surface-canvas": "#{{ p.mantle.hex }}",
+        "surface-raised": "#{{ p.base.hex }}",
+        "surface-overlay": "{{ overlay }}",
+        "field": "{{ field }}",
+        "ink": "#{{ p.text.hex }}",
+        "content-strong": "{{ self::r(f=flavor, role=a.role, key="content", n="text") }}",
+        "content": "{{ self::r(f=flavor, role=a.role, key="content", n="text") }}",
+        "content-muted": "{{ self::r(f=flavor, role=a.role, key="muted", n="subtext1") }}",
+        "content-subtle": "{{ self::r(f=flavor, role=a.role, key="subtle", n="subtext0") }}",
+        "content-on-accent": "#{{ on_accent.hex }}",
+        "edge-strong": "{{ self::c(f=flavor, adj=a.mark, n="overlay0") }}",
+        "scrollbar-thumb": "{{ self::c(f=flavor, adj=a.mark, n="overlay0") }}",
+        "brand": "{{ brand }}",
+        "brand-fill": "{% if flavor.light %}{{ brand }}{% else %}#{{ p.mauve.hex }}{% endif %}",
+        "content-on-brand": "#{{ on_accent.hex }}",
+        "ai": "{{ self::r(f=flavor, role=a.role, key="ai", n="pink") }}",
+        "selected-ink": "#{{ p.text.hex }}",
+        "selected-bg": 0.08,
+        "fill-muted": 0.05,
+        "status-success": "{{ self::c(f=flavor, adj=a.status, n="green") }}",
+        "status-info": "{{ self::c(f=flavor, adj=a.status, n="blue") }}",
+        "status-warning": "{{ self::c(f=flavor, adj=a.status, n="yellow") }}",
+        "status-attention": "{{ self::c(f=flavor, adj=a.status, n="peach") }}",
+        "status-danger": "{{ self::c(f=flavor, adj=a.status, n="red") }}",
+        "status-merged": "{{ self::c(f=flavor, adj=a.status, n="mauve") }}",
+        "status-dormant": "{{ self::c(f=flavor, adj=a.mark, n="overlay1") }}",
+        "channel-staging": "{{ self::c(f=flavor, adj=a.text, n="peach") }}",
+        "channel-dev": "{{ self::c(f=flavor, adj=a.text, n="green") }}",
+        "channel-source": "{{ self::c(f=flavor, adj=a.text, n="sapphire") }}",
+        "scrim": "#{{ p.crust.hex }}b3",
+        "diff-added": "#{{ p.green.hex }}26",
+        "diff-removed": "#{{ p.red.hex }}26",
+        "code-highlight-ink": "#{{ on_accent.hex }}",
+{%- if flavor.light %}
+        "code-selection": "{{ self::c(f=flavor, adj=a.text, n="lavender") }}",
+        "code-find": "{{ self::c(f=flavor, adj=a.text, n="yellow") }}",
+        "code-find-current": "{{ self::c(f=flavor, adj=a.text, n="peach") }}",
+        "usage-track-toned": "#{{ p.crust.hex }}",
+{%- else %}
+        "code-selection": "{{ self::r(f=flavor, role=a.role, key="selection", n="overlay2") }}",
+        "code-find": "#{{ p.yellow.hex }}",
+        "code-find-current": "#{{ p.peach.hex }}",
+{%- endif %}
+{%- for hue in lanes %}
+        "lane-{{ loop.index }}": "{{ self::c(f=flavor, adj=a.mark, n=hue) }}",
+{%- endfor %}
+{%- for group, hue in groups %}
+        "group-{{ group }}": "{% if flavor.light %}{{ self::c(f=flavor, adj=a.text, n=hue) }}{% else %}{{ self::c(f=flavor, adj=a.mark, n=hue) }}{% endif %}",
+        "group-ink-{{ group }}": "#{{ on_accent.hex }}",
+        "group-text-{{ group }}": "{{ self::c(f=flavor, adj=a.text, n=hue) }}"{% if not loop.last %},{% endif %}
+{%- endfor %}
+      },
+      "terminal": {
+        "background": "#{{ p.base.hex }}",
+        "foreground": "#{{ p.text.hex }}",
+        "cursor": "{{ self::c(f=flavor, adj=a.mark, n="rosewater") }}",
+        "selection": "#{{ if(cond=flavor.light, t=p.surface0, f=p.surface1) | get(key="hex") }}",
+        "ansi": [
+{%- if flavor.light %}
+          "#{{ p.subtext1.hex }}",
+{%- else %}
+          "#{{ p.surface1.hex }}",
+{%- endif %}
+{%- for hue in ["red", "green", "yellow", "blue", "pink", "teal"] %}
+          "{{ self::c(f=flavor, adj=a.text, n=hue) }}",
+{%- endfor %}
+{%- if flavor.light %}
+          "#{{ p.surface2.hex }}",
+          "{{ self::r(f=flavor, role=a.role, key="subtle", n="subtext0") }}",
+{%- else %}
+          "#{{ p.subtext1.hex }}",
+          "{{ self::c(f=flavor, adj=a.text, n="surface2") }}",
+{%- endif %}
+{%- for hue in ["red", "green", "yellow", "blue", "pink", "teal"] %}
+          "{{ self::c(f=flavor, adj=a.text, n=hue) }}",
+{%- endfor %}
+          "#{{ if(cond=flavor.light, t=p.surface1, f=p.subtext0) | get(key="hex") }}"
+        ]
+      },
+      "syntax": {
+        "tokens": {
+          "foreground": "#{{ p.text.hex }}",
+          "variable": "#{{ p.text.hex }}",
+          "embedded": "#{{ p.text.hex }}",
+          "primary": "#{{ p.text.hex }}",
+          "comment": { "color": "{{ self::c(f=flavor, adj=a.text, n="overlay2") }}", "font_style": "italic" },
+          "emphasis": { "color": "{{ self::c(f=flavor, adj=a.text, n="maroon") }}", "font_style": "italic" },
+          "emphasis.strong": { "color": "{{ self::c(f=flavor, adj=a.text, n="maroon") }}", "font_weight": 700 },
+{%- for slot, hue in syntax %}
+          "{{ slot }}": "{{ self::c(f=flavor, adj=a.text, n=hue) }}"{% if not loop.last %},{% endif %}
+{%- endfor %}
+        }
+      }
+    }{% if not loop.last %},{% endif %}
+{%- endfor %}
+  ]
+}
